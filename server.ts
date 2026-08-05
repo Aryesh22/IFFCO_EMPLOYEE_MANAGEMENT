@@ -410,9 +410,15 @@ const users = [
 let isMongoConnected = false;
 
 async function initMongoDB() {
-  const mongoUri = process.env.MONGODB_URI;
-  if (!mongoUri) {
-    console.log('MONGODB_URI not provided. MERN server running with Mongoose schemas & in-memory document store.');
+  let mongoUri = process.env.MONGODB_URI?.trim();
+
+  // Remove surrounding quotes if present
+  if (mongoUri && ((mongoUri.startsWith('"') && mongoUri.endsWith('"')) || (mongoUri.startsWith("'") && mongoUri.endsWith("'")))) {
+    mongoUri = mongoUri.slice(1, -1).trim();
+  }
+
+  if (!mongoUri || (!mongoUri.startsWith('mongodb://') && !mongoUri.startsWith('mongodb+srv://'))) {
+    console.log('MONGODB_URI not provided or invalid format. MERN server running with Mongoose schemas & in-memory document store.');
     return;
   }
 
@@ -439,23 +445,43 @@ async function initMongoDB() {
   }
 }
 
-async function startServer() {
-  const app = express();
-  const PORT = 3000;
+export const app = express();
+const PORT = 3000;
 
-  app.use(express.json());
+app.use(express.json());
 
-  // Initialize DB Connection
-  initMongoDB();
+// Initialize DB Connection
+initMongoDB();
 
-  // API Routes
-  app.get('/api/health', (_req, res) => {
-    res.json({
-      status: 'ok',
-      stack: 'MERN (MongoDB, Express, React, Node.js)',
-      database: isMongoConnected ? 'MongoDB (Connected via Mongoose)' : 'MongoDB (Mongoose Schemas Ready)',
-      timestamp: new Date().toISOString()
-    });
+// API Routes
+app.get('/api/health', (_req, res) => {
+  res.json({
+    status: 'ok',
+    stack: 'MERN (MongoDB, Express, React, Node.js)',
+    database: isMongoConnected ? 'MongoDB (Connected via Mongoose)' : 'MongoDB (Mongoose Schemas Ready)',
+    timestamp: new Date().toISOString()
+  });
+});
+
+  // Database Management: Clear All Data (To test pure real data entry)
+  app.post('/api/database/clear-all', async (_req, res) => {
+    if (isMongoConnected) {
+      try {
+        await EmployeeModel.deleteMany({});
+        await DepartmentModel.deleteMany({});
+        await PositionModel.deleteMany({});
+        await AttendanceModel.deleteMany({});
+        await SalaryModel.deleteMany({});
+        await ActivityModel.deleteMany({});
+      } catch {}
+    }
+    employees = [];
+    departments = [];
+    positions = [];
+    attendance = [];
+    salaries = [];
+    activities = [];
+    res.json({ success: true, message: 'All database collections cleared. System ready for real data entry.' });
   });
 
   // Auth
@@ -789,7 +815,8 @@ async function startServer() {
     res.json(activities);
   });
 
-  // Vite Integration
+async function startServer() {
+  // Vite Integration (for local dev / standalone server)
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -809,4 +836,6 @@ async function startServer() {
   });
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}

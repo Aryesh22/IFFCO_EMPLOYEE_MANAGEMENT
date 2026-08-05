@@ -23,7 +23,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectTab,
   isDarkMode,
 }) => {
-  const menuItems: { id: NavigationTab; label: string; icon: React.ReactNode }[] = [
+  const menuItems: { id: NavigationTab; label: string; icon: React.ReactNode; isNew?: boolean }[] = [
     { id: 'Dashboard', label: 'Dashboard Overview', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'Departments', label: 'Plant Divisions', icon: <Building2 className="w-4 h-4" /> },
     { id: 'Positions', label: 'Job Positions', icon: <Briefcase className="w-4 h-4" /> },
@@ -70,6 +70,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </span>
                   <span>{item.label}</span>
                 </div>
+                {item.isNew && !isActive && (
+                  <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                    PDF
+                  </span>
+                )}
                 {isActive && (
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50" />
                 )}

@@ -242,6 +242,14 @@ export function App() {
     alert('IFFCO Monthly payroll processed and paid successfully via Express backend!');
   };
 
+  const handleClearDatabase = async () => {
+    if (confirm('Are you sure you want to clear all sample entries? You can then add pure real data through the UI Forms.')) {
+      await api.clearAllData();
+      await refreshAllData();
+      alert('Database cleared! All collections are now ready for your custom real data entries.');
+    }
+  };
+
   if (isLoginModalOpen || !currentUser) {
     return <LoginModal onLoginSuccess={handleLoginSuccess} isDarkMode={isDarkMode} />;
   }
@@ -257,6 +265,7 @@ export function App() {
         isDarkMode={isDarkMode}
         onToggleTheme={() => setIsDarkMode(!isDarkMode)}
         onNavigateTab={(tab) => setActiveTab(tab)}
+        onClearData={handleClearDatabase}
       />
 
       <div className="flex flex-1 overflow-hidden">

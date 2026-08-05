@@ -9,6 +9,7 @@ interface HeaderProps {
   isDarkMode: boolean;
   onToggleTheme: () => void;
   onNavigateTab: (tab: any) => void;
+  onClearData?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -17,6 +18,7 @@ export const Header: React.FC<HeaderProps> = ({
   isDarkMode,
   onToggleTheme,
   onNavigateTab,
+  onClearData,
 }) => {
   const [showNotifications, setShowNotifications] = useState(false);
 
@@ -47,8 +49,20 @@ export const Header: React.FC<HeaderProps> = ({
         {/* MERN Stack Active Badge */}
         <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-semibold">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <span>MERN Stack API Online</span>
+          <span>MERN Stack Online</span>
         </div>
+
+        {/* Clear Data for Real Data Testing */}
+        {onClearData && (
+          <button
+            onClick={onClearData}
+            className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 text-xs font-medium transition-colors"
+            title="Clear all sample entries to enter pure real data from scratch"
+            id="clear-db-btn"
+          >
+            <span>Purge Seed Data</span>
+          </button>
+        )}
       </div>
 
       {/* Right Action Controls */}

@@ -152,4 +152,12 @@ export const api = {
     const res = await fetch('/api/activities');
     return await res.json();
   },
+
+  // Clear Database (For testing pure real data)
+  async clearAllData(): Promise<{ success: boolean; message: string }> {
+    const res = await fetch('/api/database/clear-all', {
+      method: 'POST',
+    });
+    return await res.json();
+  },
 };
